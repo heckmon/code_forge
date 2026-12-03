@@ -3740,6 +3740,23 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                                                         .handled;
                                                   }
 
+                                                  if (kIsWeb &&
+                                                      event.logicalKey ==
+                                                          LogicalKeyboardKey
+                                                              .space &&
+                                                      !isCtrlPressed &&
+                                                      !isAltPressed) {
+                                                    if (!_readOnly) {
+                                                      _controller
+                                                          .insertAtCurrentCursor(
+                                                            ' ',
+                                                          );
+                                                      _commonKeyFunctions();
+                                                    }
+                                                    return KeyEventResult
+                                                        .handled;
+                                                  }
+
                                                   switch (event.logicalKey) {
                                                     case LogicalKeyboardKey
                                                         .backspace:

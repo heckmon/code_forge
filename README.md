@@ -35,12 +35,14 @@
 
 ---
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif" alt="CodeForge Demo" width="800"/><sub><br>Smooth editing in 1M+ lines of code, tested on a decades old low end PC with pentium dual core CPU and no dedicated graphics card.</sub>
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif" alt="CodeForge Demo" width="800"/><sub><br>LSP based intelligent lazy highlighting on 100k+ lines</sub>
-</p>
+<div style="display: flex; gap: 5px">
+  <p align="center">
+    <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif" alt="CodeForge Demo" width="800"/><sub><br>Smooth editing in 1M+ lines of code, tested on a decades old low end PC with pentium dual core CPU and no dedicated graphics card.</sub>
+  </p>
+  <p align="center">
+    <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif" alt="CodeForge Demo" width="800"/><sub><br>LSP based intelligent lazy highlighting on 100k+ lines</sub>
+  </p>
+</div>
 
 ### Feature demos: [CodeForge Features Showcase](https://heckmon.github.io/code_forge_demo/)
 
@@ -52,57 +54,8 @@
 >flutter build web --wasm
 >```
 
-## What's new in 12.0.0:
-
-### API changes
-
-To reduce complexity, related parameters of the `CodeForge` widget are now grouped into two classes.
-
-- All boolean flags live in `CodeForgeFeatures`, passed through the `codeForgeFeatures` parameter.
-- All styling options live in `CodeForgeStyling`, passed through the `codeForgeStyling` parameter.
-
-```ts
-// eg:
-CodeForge(
-  codeForgeFeatures: const CodeForgeFeatures(
-    autoFocus: true,
-    lineWrap: false,
-  ),
-  codeForgeStyling: CodeForgeStyling(
-    textStyle: GoogleFonts.jetBrainsMono(),
-    bracketPairStyle: BracketPairStyle(
-      style: PaintingStyle.fill,
-      color: Colors.yellow.withAlpha(100),
-    ),
-    matchedWordStyle: const MatchedWordStyle(
-      currentMatchStyle: TextStyle(backgroundColor: Color(0xFFFFA726)),
-      otherMatchStyle: TextStyle(backgroundColor: Color(0x55FFFF00)),
-    ),
-  ),
-)
-```
-
-Where the old top-level parameters went:
-
-| Old (top-level parameter) | New location |
-|---------------------------|--------------|
-| `readOnly`, `autoFocus`, `lineWrap` `enableFolding`, `enableGutter`, `enableGuideLines`, `enableGutterDivider` `enableKeyboardSuggestions`, `deleteFoldRangeOnDeletingFirstLine` | `codeForgeFeatures` |
-| `textStyle`  `ghostTextStyle`  `selectionStyle`, `gutterStyle`  `suggestionStyle`, `hoverDetailsStyle` `matchHighlightStyle` `minimapStyle` | `codeForgeStyling` |
-
-### New in the API
-
-- `backgroundOpacity` (0 - 255) makes the editor background partially or fully transparent.
-- Resizable hover panel, with `controller.hoverPanelWidth` and `controller.hoverPanelHeight` to read or set its size.
-  <p align="left">
-    <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/resize.png" alt="Resizable hover panel" height="400" width="400"/>
-  </p>
-- Bracket pair matching (`CodeForgeFeatures.enableBracketPairMatching`, `BracketPairStyle`).
-- `CodeForge.plainTextField` constructor, a drop-in replacement for `TextField` without any IDE features.
-
-### Fixes
-
-- Block quote pair closing issue.
-- [#120](https://github.com/heckmon/code_forge/issues/120)
+## What's new in 12.1.0:
+  - FIX: space bar does nothing in web apps.
 
 ## Why CodeForge?
 

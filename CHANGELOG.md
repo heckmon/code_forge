@@ -660,3 +660,6 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
     <p align="left">
       <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/resize.png" alt="Git diff" height="400" width="400"/>
     </p>
+
+## 12.1.0
+  - FIX: space bar does nothing in web apps.
