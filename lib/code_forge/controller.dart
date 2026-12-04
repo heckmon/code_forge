@@ -697,6 +697,15 @@ class CodeForgeController implements DeltaTextInputClient {
   /// The text input connection to the platform.
   TextInputConnection? connection;
 
+  /// Called before the editor asks the platform to show the keyboard.
+  ///
+  /// Return false to keep the keyboard hidden. When null, the editor is always
+  /// allowed to show the keyboard.
+  bool Function()? shouldShowKeyboard;
+
+  /// Whether the editor is currently allowed to show the keyboard.
+  bool get keyboardAllowed => shouldShowKeyboard?.call() ?? true;
+
   /// Set by the view layer. Invoked when the editor needs the platform input
   /// connection hard-reset (close + re-attach) -- e.g. to make the IME drop an
   /// in-progress composition and close its candidate window after the caret is

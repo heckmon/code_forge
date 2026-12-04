@@ -663,7 +663,9 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
 
           _controller.connection = _connection;
         }
-        if (!_isMobile) _connection!.show();
+        if (!_isMobile && _controller.keyboardAllowed) {
+          _connection!.show();
+        }
         _connection!.setEditingState(
           _controller.currentTextEditingValue ??
               TextEditingValue(
@@ -920,7 +922,9 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
     final fresh = _attachImeConnection();
     _connection = fresh;
     _controller.connection = fresh;
-    fresh.show();
+    if (_controller.keyboardAllowed) {
+      fresh.show();
+    }
     fresh.setEditingState(
       _controller.currentTextEditingValue ??
           TextEditingValue(
@@ -12660,7 +12664,9 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
         controller.selection = TextSelection.collapsed(offset: textOffset);
         if (controller.connection?.attached ?? false) {
           if (readOnly) return;
-          controller.connection?.show();
+          if (controller.keyboardAllowed) {
+            controller.connection?.show();
+          }
         }
       }
 
