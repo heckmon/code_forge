@@ -5198,6 +5198,8 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   bool _asyncFoldComputationPending = false;
   Timer? _foldComputeTimer, _semanticTokenTimer;
   bool _selectionActive = false, _isDragging = false;
+  bool _gutterPointerDown = false;
+  bool _gutterFoldToggled = false;
   bool _draggingStartHandle = false, _draggingEndHandle = false;
   bool _showBubble = false, _draggingCHandle = false, _readOnly;
   bool _openedLspActionFromBulbTap = false;
@@ -12380,6 +12382,42 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
     }
 
     if (event is PointerDownEvent && event.buttons == kPrimaryButton) {
+      final gutterClickArea = isRTL
+          ? localPosition.dx > size.width - _gutterWidth
+          : localPosition.dx < _gutterWidth;
+      final isGutterPointer = enableGutter && gutterClickArea;
+
+      _openedLspActionFromBulbTap = false;
+      try {
+        suggestionNotifier.value = null;
+        signatureNotifier.value = null;
+      } catch (e) {
+        debugPrint(e.toString());
+      }
+      if (contextMenuOffsetNotifier.value.dx >= 0) {
+        contextMenuOffsetNotifier.value = const Offset(-1, -1);
+      }
+
+      if (isGutterPointer) {
+        _gutterPointerDown = true;
+        _gutterFoldToggled = false;
+        _pointerDownPosition = localPosition;
+        _dragStartOffset = null;
+        _isDragging = false;
+        if (enableFolding) {
+          if (clickY < 0) return;
+          final clickedLine = _findVisibleLineByYPosition(clickY);
+
+          final foldRange = _getFoldRangeAtLine(clickedLine);
+          if (foldRange != null && foldRange.endIndex > foldRange.startIndex) {
+            _gutterFoldToggled = true;
+            _toggleFold(foldRange);
+            return;
+          }
+        }
+        return;
+      }
+
       if (controller.connection == null ||
           !controller.connection!.attached ||
           !focusNode.hasFocus) {
@@ -12393,17 +12431,7 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
           );
         }
       }
-      _openedLspActionFromBulbTap = false;
       _onetap.addPointer(event);
-      try {
-        suggestionNotifier.value = null;
-        signatureNotifier.value = null;
-      } catch (e) {
-        debugPrint(e.toString());
-      }
-      if (contextMenuOffsetNotifier.value.dx >= 0) {
-        contextMenuOffsetNotifier.value = const Offset(-1, -1);
-      }
 
       if (lspActionNotifier.value != null && _actionBulbRects.isNotEmpty) {
         for (final entry in _actionBulbRects.entries) {
@@ -12423,22 +12451,6 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
             return;
           }
         }
-      }
-
-      final gutterClickArea = isRTL
-          ? localPosition.dx > size.width - _gutterWidth
-          : localPosition.dx < _gutterWidth;
-
-      if (enableFolding && enableGutter && gutterClickArea) {
-        if (clickY < 0) return;
-        final clickedLine = _findVisibleLineByYPosition(clickY);
-
-        final foldRange = _getFoldRangeAtLine(clickedLine);
-        if (foldRange != null && foldRange.endIndex > foldRange.startIndex) {
-          _toggleFold(foldRange);
-          return;
-        }
-        return;
       }
 
       if (isMobile) {
@@ -12561,6 +12573,15 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
       }
     }
 
+    if (event is PointerMoveEvent && _gutterPointerDown) {
+      final start = _pointerDownPosition;
+      if (start != null &&
+          !_isDragging &&
+          (localPosition - start).distance > 10) {
+        _isDragging = true;
+      }
+    }
+
     if (event is PointerMoveEvent && _dragStartOffset != null) {
       if (isMobile) {
         if (_draggingCHandle) {
@@ -12656,7 +12677,31 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
     }
 
     if (event is PointerUpEvent || event is PointerCancelEvent) {
-      if (!_isDragging && isMobile && !_selectionActive) {
+      final wasGutterPointer = _gutterPointerDown;
+      // Fold toggles are handled on pointer down; do not also treat that
+      // release as a text tap and open the keyboard.
+      final wasGutterTap = wasGutterPointer &&
+          event is PointerUpEvent &&
+          !_isDragging &&
+          !_gutterFoldToggled;
+
+      if (wasGutterTap) {
+        controller.selection = TextSelection.collapsed(offset: textOffset);
+        if (!readOnly) {
+          focusNode.requestFocus();
+          // Focus changes are applied in a microtask. Wait for the focus
+          // listener to attach the input connection before asking for the
+          // keyboard.
+          scheduleMicrotask(() {
+            if (controller.connection?.attached ?? false) {
+              controller.connection?.show();
+            }
+          });
+        }
+      } else if (!wasGutterPointer &&
+          !_isDragging &&
+          isMobile &&
+          !_selectionActive) {
         controller.selection = TextSelection.collapsed(offset: textOffset);
         if (controller.connection?.attached ?? false) {
           if (readOnly) return;
@@ -12680,16 +12725,20 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
 
       final wasDragging = _isDragging;
       _isDragging = false;
+      _gutterPointerDown = false;
+      _gutterFoldToggled = false;
       _selectionActive = selectionActiveNotifier.value = false;
 
       markNeedsPaint();
 
       if (readOnly) return;
-      if (!wasDragging) {
+      if (!wasDragging && (!wasGutterPointer || wasGutterTap)) {
         controller.notifyListeners();
       }
 
-      if (isMobile && controller.selection.isCollapsed) {
+      if ((!wasGutterPointer || wasGutterTap) &&
+          isMobile &&
+          controller.selection.isCollapsed) {
         _showBubble = true;
       }
     }
