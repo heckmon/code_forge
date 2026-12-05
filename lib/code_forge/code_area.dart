@@ -656,23 +656,7 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
     };
     _controller.semanticTokens.addListener(_semanticTokensListener);
 
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus && !_readOnly) {
-        if (_connection == null || !_connection!.attached) {
-          _connection = _attachImeConnection();
-
-          _controller.connection = _connection;
-        }
-        if (!_isMobile) _connection!.show();
-        _connection!.setEditingState(
-          _controller.currentTextEditingValue ??
-              TextEditingValue(
-                text: _controller.text,
-                selection: _controller.selection,
-              ),
-        );
-      }
-    });
+    _focusNode.addListener(_onFocusChanged);
 
     _controller.requestImeReset = _resetImeConnection;
 
@@ -892,6 +876,24 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
         _controller.connection = _connection;
       }
     });
+  }
+
+  void _onFocusChanged() {
+    if (_focusNode.hasFocus && !_readOnly) {
+      if (_connection == null || !_connection!.attached) {
+        _connection = _attachImeConnection();
+
+        _controller.connection = _connection;
+      }
+      if (!_isMobile) _connection!.show();
+      _connection!.setEditingState(
+        _controller.currentTextEditingValue ??
+            TextEditingValue(
+              text: _controller.text,
+              selection: _controller.selection,
+            ),
+      );
+    }
   }
 
   TextInputConnection _attachImeConnection() {
@@ -1323,6 +1325,7 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChanged);
     _controller.removeListener(_controllerListener);
     _controller.semanticTokens.removeListener(_semanticTokensListener);
     _vscrollController.removeListener(_updateScrollbarLineNumberIndicator);
