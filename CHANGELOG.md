@@ -663,3 +663,8 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
 
 ## 12.1.0
   - FIX: space bar does nothing in web apps.
+
+## 12.2.0
+  - FIX: Accidently set the default bracket pair paint to `PaintingStyle.fill`.
+  - FIX: Null check operator used on a null value via [#125](https://github.com/heckmon/code_forge/pull/125).
+  - FIX: Gutter drag was invoking keyword. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).

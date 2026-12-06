@@ -35,14 +35,34 @@
 
 ---
 
-<div style="display: flex; gap: 5px">
-  <p align="center">
-    <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif" alt="CodeForge Demo" width="800"/><sub><br>Smooth editing in 1M+ lines of code, tested on a decades old low end PC with pentium dual core CPU and no dedicated graphics card.</sub>
-  </p>
-  <p align="center">
-    <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif" alt="CodeForge Demo" width="800"/><sub><br>LSP based intelligent lazy highlighting on 100k+ lines</sub>
-  </p>
-</div>
+<table>
+  <tr>
+    <td>
+      <p align="center">
+        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif" alt="CodeForge Demo" width="800"/><sub><br>Smooth editing in 1M+ lines of code, tested on a decades old low end PC with pentium dual core CPU and no dedicated graphics card.</sub>
+      </p>
+    </td>
+    <td>
+      <p align="center">
+        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif" alt="CodeForge Demo" width="800"/><sub><br>LSP based intelligent lazy highlighting on 100k+ lines</sub>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <p align="center">
+        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/10M.png" alt="CodeForge Demo" width="800"/><sub><br>Smoothly handle 10M+ lines plain text (1GB file) using <span style="background-color: #ffffff33; font-family: monospace">CodeForge.plainText()</span> constructor.</sub>
+      </p>
+    </td>
+    <td>
+      <p align="center">
+        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/minimap.png" alt="CodeForge Demo" width="800"/><sub><br>VSCode like minimap</sub>
+      </p>
+    </td>
+  </tr>
+  
+</table>
+
 
 ### Feature demos: [CodeForge Features Showcase](https://heckmon.github.io/code_forge_demo/)
 
@@ -54,8 +74,10 @@
 >flutter build web --wasm
 >```
 
-## What's new in 12.1.0:
-  - FIX: space bar does nothing in web apps.
+## What's new in 12.2.0:
+  - FIX: Accidently set the default bracket pair paint to `PaintingStyle.fill`.
+  - FIX: Null check operator used on a null value via [#125](https://github.com/heckmon/code_forge/pull/125).
+  - FIX: Gutter drag was invoking keyword. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
 
 ## Why CodeForge?
 
@@ -143,7 +165,7 @@ To see working examples of all CodeForge features including AI Code Completion, 
 
 ```yaml
 dependencies:
-  code_forge: ^12.0.0
+  code_forge: ^12.2.0
 ```
 - 2 . Then run:
 

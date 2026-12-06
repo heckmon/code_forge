@@ -708,7 +708,7 @@ class BracketPairStyle {
   /// around each of the the bracket pair.
   PaintingStyle style;
 
-  BracketPairStyle({this.color, this.style = .fill});
+  BracketPairStyle({this.color, this.style = .stroke});
 }
 
 /// Defines decoration types for line decorations in the editor.

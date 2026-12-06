@@ -2692,10 +2692,11 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                                             child: _isMobile
                                                 ? Container(
                                                     decoration: BoxDecoration(
-                                                      color:
-                                                          _editorTheme['root']
-                                                              ?.color ??
-                                                          Colors.grey,
+                                                      color: hoverHeight.$2
+                                                          ? Colors.blue
+                                                          : _editorTheme['root']
+                                                                    ?.color ??
+                                                                Colors.grey,
                                                       borderRadius: .circular(
                                                         5,
                                                       ),
@@ -2754,10 +2755,11 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                                       child: _isMobile
                                           ? Container(
                                               decoration: BoxDecoration(
-                                                color:
-                                                    _editorTheme['root']
-                                                        ?.color ??
-                                                    Colors.grey,
+                                                color: hoverWidth.$2
+                                                    ? Colors.blue
+                                                    : _editorTheme['root']
+                                                              ?.color ??
+                                                          Colors.grey,
                                                 borderRadius: .circular(5),
                                               ),
                                             )
@@ -12681,9 +12683,8 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
 
     if (event is PointerUpEvent || event is PointerCancelEvent) {
       final wasGutterPointer = _gutterPointerDown;
-      // Fold toggles are handled on pointer down; do not also treat that
-      // release as a text tap and open the keyboard.
-      final wasGutterTap = wasGutterPointer &&
+      final wasGutterTap =
+          wasGutterPointer &&
           event is PointerUpEvent &&
           !_isDragging &&
           !_gutterFoldToggled;
@@ -12692,9 +12693,6 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
         controller.selection = TextSelection.collapsed(offset: textOffset);
         if (!readOnly) {
           focusNode.requestFocus();
-          // Focus changes are applied in a microtask. Wait for the focus
-          // listener to attach the input connection before asking for the
-          // keyboard.
           scheduleMicrotask(() {
             if (controller.connection?.attached ?? false) {
               controller.connection?.show();

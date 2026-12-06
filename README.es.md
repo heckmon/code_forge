@@ -190,7 +190,7 @@ Para ver ejemplos en funcionamiento de todas las funciones de CodeForge, incluye
 
 ```yaml
 dependencies:
-  code_forge: ^12.0.0
+  code_forge: ^12.2.0
 ```
 - 2 . Luego ejecuta:
 

@@ -190,7 +190,7 @@ CodeForge(
 
 ```yaml
 dependencies:
-  code_forge: ^12.0.0
+  code_forge: ^12.2.0
 ```
 - 2 . 然后运行：
 
