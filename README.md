@@ -66,7 +66,7 @@
           width="100%"
       />
       <sub
-          >Smoothly handles 10M+ lines of plain text (1GB file) using <code>CodeForge.plainText()</code>.</sub>
+          >Smoothly handles 10M+ lines of plain text (1GB file) using <code>CodeForge.plainTextField()</code>.</sub>
     </td>
     <td width="50%" align="center">
       <img
