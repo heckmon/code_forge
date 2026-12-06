@@ -1,5 +1,5 @@
 name: code_forge
-description: "A powerful text editor widget, capable of handling 1M+ lines of text smoothly."
+description: "A powerful text editor widget, capable of handling 10M+ lines of text smoothly."
 version: 12.2.0
 homepage: https://github.com/heckmon/code_forge
 repository: https://github.com/heckmon/code_forge

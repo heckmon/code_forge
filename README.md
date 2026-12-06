@@ -35,32 +35,48 @@
 
 ---
 
-<table>
+&#x20;
+<table width="100%">
   <tr>
-    <td>
-      <p align="center">
-        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif" alt="CodeForge Demo" width="800"/><sub><br>Smooth editing in 1M+ lines of code, tested on a decades old low end PC with pentium dual core CPU and no dedicated graphics card.</sub>
-      </p>
+    <td width="50%" align="center">
+      <img
+          src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/1M.gif"
+          alt="CodeForge Demo"
+          width="100%"
+      />
+      <sub
+          >Smooth editing in 1M+ lines of code, tested on a decades-old low-end PC with Pentium dual-core CPU and
+          no dedicated graphics card.</sub
+      >
     </td>
-    <td>
-      <p align="center">
-        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif" alt="CodeForge Demo" width="800"/><sub><br>LSP based intelligent lazy highlighting on 100k+ lines</sub>
-      </p>
+    <td width="50%" align="center">
+      <img
+          src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/code_forge_100k.gif"
+          alt="CodeForge Demo"
+          width="100%"
+      />
+      <sub>LSP-based intelligent lazy highlighting on 100k+ lines.</sub> 
     </td>
   </tr>
   <tr>
-    <td>
-      <p align="center">
-        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/10M.png" alt="CodeForge Demo" width="800"/><sub><br>Smoothly handle 10M+ lines plain text (1GB file) using <span style="background-color: #ffffff33; font-family: monospace">CodeForge.plainText()</span> constructor.</sub>
-      </p>
+    <td width="50%" align="center">
+      <img
+          src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/10M.png"
+          alt="CodeForge Demo"
+          width="100%"
+      />
+      <sub
+          >Smoothly handles 10M+ lines of plain text (1GB file) using <code>CodeForge.plainText()</code>.</sub>
     </td>
-    <td>
-      <p align="center">
-        <img src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/minimap.png" alt="CodeForge Demo" width="800"/><sub><br>VSCode like minimap</sub>
-      </p>
+    <td width="50%" align="center">
+      <img
+          src="https://raw.githubusercontent.com/heckmon/code_forge/refs/heads/main/gifs/minimap.png"
+          alt="CodeForge Demo"
+          width="100%"
+      />
+      <sub>VS Code-like minimap.</sub> 
     </td>
   </tr>
-  
 </table>
 
 
