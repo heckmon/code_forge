@@ -93,7 +93,7 @@
 ## What's new in 12.2.0:
   - FIX: Accidently set the default bracket pair paint to `PaintingStyle.fill`.
   - FIX: Null check operator used on a null value via [#125](https://github.com/heckmon/code_forge/pull/125).
-  - FIX: Gutter drag was invoking keyword. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
+  - FIX: Gutter drag was invoking keyboard. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
 
 ## Why CodeForge?
 
