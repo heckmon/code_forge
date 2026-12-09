@@ -575,7 +575,7 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
 ## 12.0.0
   - API Changes - To reduce complexity, some similar parameters are grouped together:
     - All toggle flags are oraganized to a single class called `CodeForgeFeatures`:
-      ```ts
+      ```dart
         // eg:
         CodeForge(
           codeForgeFeatures: CodeForgeFeatures(
@@ -604,7 +604,7 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
       });
       ```
     - All styling options are oraganized to a single class called `CodeForgeStyling`:
-      ```ts
+      ```dart
       // eg: 
       CodeForge(
         codeForgeStyling: CodeForgeStyling(
@@ -628,7 +628,7 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
       ```
 
       All available styling options:
-      ```ts
+      ```dart
         const CodeForgeStyling({
           this.textStyle,
           this.minimapStyle,
@@ -651,7 +651,7 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
     <br>
     <br>
     
-    ```ts
+    ```dart
       CodeForge(
         backgroundOpacity: 200
       )
@@ -665,6 +665,12 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
   - FIX: space bar does nothing in web apps.
 
 ## 12.2.0
-  - FIX: Accidently set the default bracket pair paint to `PaintingStyle.fill`.
+  - FIX: Accidentally set the default bracket pair paint to `PaintingStyle.fill`.
   - FIX: Null check operator used on a null value via [#125](https://github.com/heckmon/code_forge/pull/125).
-  - FIX: Gutter drag was invoking keyword. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
+  - FIX: Gutter drag was invoking keyboard. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
+
+## 12.3.0
+  - FEATURE: New API `LspStreamConfig`:
+    - Communicate with LSP servers using `StreamChannel`.
+  - FIX: Resize panel bug in mobile.
+  - FIX: Line number misalignment after code folding.

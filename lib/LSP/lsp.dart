@@ -4,11 +4,13 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stream_channel/stream_channel.dart';
 import 'package:universal_io/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 part 'lsp_socket.dart';
 part 'lsp_stdio.dart';
+part 'lsp_stream.dart';
 
 sealed class LspConfig {
   /// The language ID of the language.

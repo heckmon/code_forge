@@ -2510,9 +2510,10 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                             onNotification: (notification) {
                               final extent =
                                   notification.metrics.maxScrollExtent;
-                              if (_hoverScrollNotifier.value) return false;
                               if (extent > 0) {
                                 _hoverScrollNotifier.value = true;
+                              } else {
+                                _hoverScrollNotifier.value = false;
                               }
                               return false;
                             },
@@ -2522,7 +2523,8 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    if (diagnosticMessage.isNotEmpty)
+                                    if (diagnosticMessage.isNotEmpty &&
+                                        !hoverWidth.$2)
                                       Card(
                                         surfaceTintColor: diagnosticColor,
                                         color:
@@ -9380,9 +9382,13 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
 
     double currentY = firstVisibleLineY;
     int indexTracker = firstVisibleLine + 1;
+    int previousVisibleLine = firstVisibleLine - 1;
 
     for (int i = firstVisibleLine; i < lineCount; i++) {
       if (_hasActiveFolds && _isLineFolded(i)) continue;
+
+      indexTracker += i - previousVisibleLine - 1;
+      previousVisibleLine = i;
 
       final contentTop = currentY;
       final lineHeight = lineWrap ? _getWrappedLineHeight(i) : _lineHeight;

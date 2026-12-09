@@ -1,6 +1,6 @@
 name: code_forge
 description: "A powerful text editor widget, capable of handling 10M+ lines of text smoothly."
-version: 12.2.0
+version: 12.3.0
 homepage: https://github.com/heckmon/code_forge
 repository: https://github.com/heckmon/code_forge
 
@@ -18,16 +18,16 @@ dependencies:
   flutter: { sdk: flutter }
   flutter_colorpicker: ^1.1.0
   http: ^1.6.0
-  material_ui: ^1.11.0
+  material_ui: ^1.13.0
   markdown_widget: ^2.3.2+8
   re_highlight: ^0.0.3
   universal_io: ^2.3.1
   vector_math: ^2.2.0
   web_socket_channel: ^3.0.3
+  stream_channel: ^2.1.4
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
+  flutter_test: { sdk: flutter }
   flutter_lints: ^6.0.0
 
 flutter:    
