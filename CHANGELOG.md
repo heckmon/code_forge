@@ -674,3 +674,6 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
     - Communicate with LSP servers using `StreamChannel`.
   - FIX: Resize panel bug in mobile.
   - FIX: Line number misalignment after code folding.
+
+## 12.3.1
+  - UPDATE: README.md

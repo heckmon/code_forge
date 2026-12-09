@@ -90,10 +90,11 @@
 >flutter build web --wasm
 >```
 
-## What's new in 12.2.0:
-  - FIX: Accidently set the default bracket pair paint to `PaintingStyle.fill`.
-  - FIX: Null check operator used on a null value via [#125](https://github.com/heckmon/code_forge/pull/125).
-  - FIX: Gutter drag was invoking keyboard. Fixed it via [#124](https://github.com/heckmon/code_forge/pull/124).
+## What's new in 12.3.0:
+  - FEATURE: New API `LspStreamConfig`:
+    - Communicate with LSP servers using `StreamChannel`.
+  - FIX: Resize panel bug in mobile.
+  - FIX: Line number misalignment after code folding.
 
 ## Why CodeForge?
 
@@ -181,7 +182,7 @@ To see working examples of all CodeForge features including AI Code Completion, 
 
 ```yaml
 dependencies:
-  code_forge: ^12.2.0
+  code_forge: ^12.3.1
 ```
 - 2 . Then run:
 
