@@ -182,7 +182,7 @@ To see working examples of all CodeForge features including AI Code Completion, 
 
 ```yaml
 dependencies:
-  code_forge: ^12.3.1
+  code_forge: ^12.3.2
 ```
 - 2 . Then run:
 
@@ -451,6 +451,39 @@ Widget build(BuildContext context) {
     ),
   );
 }
+```
+</details>
+
+<details>
+<summary><h3>3. Using <a href="https://pub.dev/packages/stream_channel">StreamChannel</a></h3></summary>
+Connect <span style="font-family: monospace; background-color: #ffffff30; border-radius: 2px; padding: 0 2px 0 2px">CodeForge</span>  with a LSP server exposed via the <a href="https://pub.dev/packages/stream_channel">stream_channel</a> package.
+
+<a href="https://pub.dev/packages/dartpad">Dartpad</a> uses this approach to run dart analyzer.
+
+```dart
+final config = LspStreamConfig(
+  channel: server.languageServerChannel,
+  workspacePath: workspacePathFor(relativeProjectRoot),
+  languageId: 'dart',
+  useJsonMessages: true,
+);
+
+try {
+  await config.initialize();
+} catch (_) {
+  config.dispose();
+  await server.close();
+  rethrow;
+}
+
+// pass the config to the controller
+
+
+CodeForge(
+  controller: CodeForgeController(
+    lspConfig: config
+  )
+)
 ```
 </details>
 

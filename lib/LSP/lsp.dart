@@ -146,7 +146,7 @@ sealed class LspConfig {
     final response = await sendRequest(
       method: 'initialize',
       params: {
-        'processId': pid,
+        'processId': (kIsWeb || kIsWasm) ? null : pid,
         'rootUri': workspaceUri,
         'workspaceFolders': [
           {'uri': workspaceUri, 'name': 'workspace'},

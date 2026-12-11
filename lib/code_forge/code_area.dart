@@ -664,6 +664,7 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
 
     if (_filePath == null &&
         _fileUrl == null &&
+        _fileUri == null &&
         _controller.lspConfig != null) {
       throw ArgumentError(
         "The `filePath` parameter cannot be null inorder to use `LspConfig`."
@@ -705,6 +706,14 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
       }
     } else if (widget.initialText != null && widget.initialText!.isNotEmpty) {
       _controller.text = widget.initialText!;
+    }
+
+    if ((kIsWeb || kIsWasm) &&
+        _fileUrl == null &&
+        _fileUri != null &&
+        _controller.lspConfig != null &&
+        _controller.openedFile != _fileUri) {
+      _controller.openFile = _fileUri;
     }
 
     _controllerListener = () {
@@ -3992,6 +4001,7 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                                               },
                                               child: _CodeField(
                                                 key: _codeFieldKey,
+                                                viewportKey: _editorViewportKey,
                                                 context: context,
                                                 controller: _controller,
                                                 editorTheme: _editorTheme,
@@ -4953,6 +4963,7 @@ class _CodeField extends LeafRenderObjectWidget {
   final int semanticTokensVersion;
   final EdgeInsets? innerPadding;
   final ScrollController vscrollController, hscrollController;
+  final GlobalKey viewportKey;
   final FocusNode focusNode;
   final bool readOnly, isMobile, lineWrap;
   final AnimationController caretBlinkController;
@@ -4990,6 +5001,7 @@ class _CodeField extends LeafRenderObjectWidget {
     required this.extraLanguages,
     required this.vscrollController,
     required this.hscrollController,
+    required this.viewportKey,
     required this.focusNode,
     required this.readOnly,
     required this.bgOpacity,
@@ -5047,6 +5059,7 @@ class _CodeField extends LeafRenderObjectWidget {
       innerPadding: innerPadding,
       vscrollController: vscrollController,
       hscrollController: hscrollController,
+      viewportKey: viewportKey,
       focusNode: focusNode,
       readOnly: readOnly,
       bgOpacity: bgOpacity,
@@ -5122,6 +5135,7 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   final CodeForgeController controller;
   final String? languageId, filePath;
   final ScrollController vscrollController, hscrollController;
+  final GlobalKey viewportKey;
   final FocusNode focusNode;
   final AnimationController caretBlinkController;
   final AnimationController lineHighlightController;
@@ -5189,6 +5203,7 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   int _cachedCaretOffset = -1, _cachedCaretLine = 0, _cachedCaretLineStart = 0;
   Rect? _lastImeCaretRect, _lastImeComposingRect;
   Size? _lastImeEditableSize;
+  List<double>? _lastImeViewportTransform;
   double _imeComposingCaretDx = 0.0, _imeComposingWidth = 0.0;
   double _screenWidth = 0.0;
   int? _dragStartOffset;
@@ -5213,6 +5228,7 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   bool _isDeferringLayout = false, _hasCachedHeight = false;
   bool _isCachedHeightExact = false;
   bool _caretSyncAfterLayoutScheduled = false;
+  bool _isPointerInside = false;
   TextDirection _textDirection;
   Map<int, FoldRange>? _lastLspFoldRanges;
   Rect? _startHandleRect, _endHandleRect, _normalHandle;
@@ -5598,6 +5614,7 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
     required this.controller,
     required this.vscrollController,
     required this.hscrollController,
+    required this.viewportKey,
     required this.focusNode,
     required this.syntaxHighlighter,
     required this.caretBlinkController,
@@ -7948,8 +7965,19 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
     final vScroll = vscrollController.offset;
     final composing = controller.imeComposition != null;
 
+    final viewportRenderObject = viewportKey.currentContext?.findRenderObject();
+    if (viewportRenderObject is! RenderBox || !viewportRenderObject.hasSize) {
+      return;
+    }
+    final editableSize = viewportRenderObject.size;
+    final editableTransform = viewportRenderObject.getTransformTo(null);
+    final viewportTransform = editableTransform.storage.toList();
+
     double contentX(double dxInLine) => isRTL
-        ? size.width - _gutterWidth - (innerPadding?.right ?? 0) - dxInLine
+        ? editableSize.width -
+              _gutterWidth -
+              (innerPadding?.right ?? 0) -
+              dxInLine
         : dxInLine + _gutterWidth + (innerPadding?.left ?? 0);
 
     final caretY = caretInfo.offset.dy + (innerPadding?.top ?? 0);
@@ -7972,18 +8000,18 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
           )
         : caretRect;
 
-    final editableSize = size;
-
     if (caretRect == _lastImeCaretRect &&
         composingRect == _lastImeComposingRect &&
-        editableSize == _lastImeEditableSize) {
+        editableSize == _lastImeEditableSize &&
+        listEquals(viewportTransform, _lastImeViewportTransform)) {
       return;
     }
     _lastImeCaretRect = caretRect;
     _lastImeComposingRect = composingRect;
     _lastImeEditableSize = editableSize;
+    _lastImeViewportTransform = viewportTransform;
 
-    conn.setEditableSizeAndTransform(editableSize, getTransformTo(null));
+    conn.setEditableSizeAndTransform(editableSize, editableTransform);
     conn.setCaretRect(caretRect);
     conn.setComposingRect(composingRect);
   }
@@ -12309,6 +12337,15 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final viewportRenderObject = viewportKey.currentContext?.findRenderObject();
+    if (viewportRenderObject is RenderBox &&
+        viewportRenderObject.hasSize &&
+        !(viewportRenderObject.localToGlobal(Offset.zero) &
+                viewportRenderObject.size)
+            .contains(localToGlobal(position))) {
+      return false;
+    }
+
     bool isHit = false;
     if (size.contains(position)) {
       isHit = true;
@@ -12341,6 +12378,9 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   @override
   void handleEvent(PointerEvent event, covariant BoxHitTestEntry entry) {
     final localPosition = event.localPosition;
+    if (event is PointerHoverEvent || event is PointerDownEvent) {
+      _isPointerInside = true;
+    }
     final clickY =
         localPosition.dy + vscrollController.offset - (innerPadding?.top ?? 0);
     _currentPosition = localPosition;
@@ -12793,6 +12833,8 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
 
   @override
   MouseCursor get cursor {
+    if (!_isPointerInside) return MouseCursor.defer;
+
     if (_actionBulbRects.isNotEmpty) {
       for (final rect in _actionBulbRects.values) {
         if (rect.contains(_currentPosition)) {
@@ -12846,10 +12888,15 @@ class _CodeFieldRenderer extends RenderBox implements MouseTrackerAnnotation {
   }
 
   @override
-  PointerEnterEventListener? get onEnter => null;
+  PointerEnterEventListener? get onEnter => (event) {
+    _isPointerInside = true;
+    _currentPosition = event.localPosition;
+  };
 
   @override
   PointerExitEventListener? get onExit => (event) {
+    _isPointerInside = false;
+    _currentPosition = const Offset(-1, -1);
     _hoverTimer?.cancel();
   };
 

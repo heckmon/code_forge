@@ -677,3 +677,6 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
 
 ## 12.3.1
   - UPDATE: README.md
+
+## 12.3.2
+  - Enhanced `LspStreamConfig`.

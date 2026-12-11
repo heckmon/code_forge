@@ -117,14 +117,7 @@ class CodeForgeController implements DeltaTextInputClient {
             await lspConfig!.initialize();
           }
 
-          String? filePath = openedFile;
-          if (filePath == null) {
-            for (int i = 0; i < 20 && openedFile == null; i++) {
-              await Future.delayed(const Duration(milliseconds: 100));
-            }
-            filePath = openedFile;
-          }
-
+          final filePath = openedFile;
           if (filePath != null) {
             await _openDocumentInLsp();
           }
@@ -265,7 +258,7 @@ class CodeForgeController implements DeltaTextInputClient {
 
       await lspConfig!.openDocument(
         openedFile!,
-        initialContent: fileUrl != null ? text : null,
+        initialContent: (kIsWeb || kIsWasm || fileUrl != null) ? text : null,
       );
 
       _lspReady = true;
@@ -614,9 +607,9 @@ class CodeForgeController implements DeltaTextInputClient {
 
   /// Open a file using the controller API instead of passing `filePath` parameter to [CodeForge].<br>
   set openFile(String? file) {
-    if (file != null && (kIsWeb || kIsWasm)) {
+    if (file != null && (kIsWeb || kIsWasm) && !file.startsWith('file://')) {
       throw UnsupportedError(
-        'CodeForgeController.openFile is not supported on web. Use fileUrl or fileUri instead.',
+        'CodeForgeController.openFile on web only supports file:// URIs.',
       );
     }
     final previousFile = _openedFile;
