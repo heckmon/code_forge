@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:universal_io/io.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1843,26 +1842,20 @@ class CodeForgeController implements DeltaTextInputClient {
   }
 
   /// Save the current content, [controller.text] to the opened file.
-  void saveFile() {
+  Future<void> saveFile() async {
     if (kIsWasm || kIsWeb) {
       throw PlatformException(
         code: 'unsupported',
         message: 'This method is not supported on the web.',
       );
     }
-
-    if (openedFile == null) {
+    final path = openedFile;
+    if (path == null || !File(path).existsSync()) {
       throw FlutterError(
         "No file found.\nPlease open a file by providing a valid filePath to the CodeForge widget",
       );
     }
-    final file = File(openedFile!);
-    if (!file.existsSync()) {
-      throw FlutterError(
-        "No file found.\nPlease open a file by providing a valid filePath to the CodeForge widget",
-      );
-    }
-    file.writeAsStringSync(text);
+    await FileSaveWorker.save(path, _rope.toUtf8Bytes());
   }
 
   /// Moves the cursor one character to the left.
@@ -2223,11 +2216,11 @@ class CodeForgeController implements DeltaTextInputClient {
   TextSelection get selection => _selection;
 
   /// List of all lines in the document.
-  List<String> get lines => _rope.cachedLines;
+  List<String> get lines => _rope.lineRange(0, rope.lineCount);
 
   /// Returns a window of lines without allocating the full buffer.
   List<String> getLinesRange(int startLine, int endLine) {
-    return _rope.cachedLinesRange(startLine, endLine);
+    return _rope.lineRange(startLine, endLine);
   }
 
   /// The total number of lines in the document.

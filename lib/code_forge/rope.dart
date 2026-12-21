@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
@@ -35,6 +37,8 @@ class SelectionState {
 ///   O(log n). Cheap snapshots make undo history simple.
 /// * Every node caches length, newline count and strong RTL/LTR counts, so
 ///   line seeks and [textDirection] are O(log n) / O(1).
+/// * Each leaf lazily caches its UTF-8 bytes. Because leaves are immutable and
+///   shared between snapshots, a leaf is encoded at most once in its lifetime.
 /// * Deletes merge underfull siblings so the tree does not degrade.
 ///
 /// Only `\n` counts as a line break. `\r` before `\n` is stripped from line
@@ -44,7 +48,8 @@ class SelectionState {
 ///   insert/delete/replace      O(log n + leaf size)
 ///   getLineStartOffset etc.    O(log n + leaf size)
 ///   slice / lineRange          O(log n + k)
-///   getText / lineLengths      O(n)  (export, save, stats only)
+///   getText / lineLengths      O(n)  (export, stats only)
+///   toUtf8Bytes                O(n) memcpy, plus encoding of unsaved leaves
 class Rope {
   static const _leafCapacity = 1024;
   static const _nodeCapacity = 32;
@@ -66,6 +71,10 @@ class Rope {
   Rope get core => this;
   int get length => _root.length;
   int get lineCount => _root.newlines + 1;
+
+  /// Lazy leaf iterator. Nested `yield*` costs O(depth) per element, so prefer
+  /// [utf8Leaves] or [leafList] for bulk work.
+  Iterable<String> get leaves => _root.leaves;
 
   /// O(1): nodes are immutable, so the snapshot shares the whole tree.
   Rope copy() => Rope._fromRoot(_root, _selection);
@@ -149,7 +158,7 @@ class Rope {
     return _selection;
   }
 
-  /// O(n). Use for save/export only, never per keystroke.
+  /// O(n). Use for export only, never per keystroke or for saving.
   String getText() {
     final buffer = StringBuffer();
     _root.writeTo(buffer);
@@ -183,6 +192,39 @@ class Rope {
       }
     }
     return String.fromCharCode(unit);
+  }
+
+  /// Cached UTF-8 bytes of every leaf, in document order. Each element is the
+  /// leaf's own cached buffer, so nothing is copied here.
+  List<Uint8List> utf8Leaves() {
+    final out = <Uint8List>[];
+    _root.forEachLeafNode((leaf) => out.add(leaf.utf8Bytes));
+    return out;
+  }
+
+  /// The whole document as one UTF-8 buffer: a memcpy of cached leaf bytes,
+  /// plus encoding for leaves that have not been saved before.
+  Uint8List toUtf8Bytes() {
+    final parts = utf8Leaves();
+    var total = 0;
+    for (final p in parts) {
+      total += p.length;
+    }
+
+    final out = Uint8List(total);
+    var offset = 0;
+    for (final p in parts) {
+      out.setRange(offset, offset + p.length, p);
+      offset += p.length;
+    }
+    return out;
+  }
+
+  /// Leaf strings in order, collected with a flat walk.
+  List<String> leafList() {
+    final out = <String>[];
+    _root.forEachLeaf(out.add);
+    return out;
   }
 
   void insert(int position, String text) {
@@ -239,13 +281,6 @@ class Rope {
     }
     return parts;
   }
-
-  @Deprecated('O(n) and not cached. Use lineRange for visible lines.')
-  List<String> get cachedLines => lineRange(0, lineCount);
-
-  @Deprecated('Renamed to lineRange.')
-  List<String> cachedLinesRange(int startLine, int endLine) =>
-      lineRange(startLine, endLine);
 
   /// Lazily yields lines in batches. Still O(n) if fully consumed.
   Iterable<String> get lines sync* {
@@ -437,6 +472,8 @@ abstract class _Node {
 
   const _Node(this.length, this.newlines, this.rtl, this.ltr);
 
+  Iterable<String> get leaves;
+
   factory _Node.fromText(String text) {
     if (text.isEmpty) return _Leaf('');
     var level = <_Node>[
@@ -456,6 +493,8 @@ abstract class _Node {
     return level.single;
   }
 
+  void forEachLeafNode(void Function(_Leaf leaf) callback);
+
   /// Returns the replacement node and an optional right sibling if it split.
   (_Node, _Node?) insert(int index, String text);
 
@@ -474,6 +513,10 @@ abstract class _Node {
 
 class _Leaf extends _Node {
   final String value;
+  Uint8List? _utf8;
+
+  /// Encoded once, then reused by every snapshot that shares this leaf.
+  Uint8List get utf8Bytes => _utf8 ??= Uint8List.fromList(utf8.encode(value));
 
   factory _Leaf(String value) {
     var newlines = 0;
@@ -519,6 +562,14 @@ class _Leaf extends _Node {
 
   @override
   String slice(int start, int end) => value.substring(start, end);
+
+  @override
+  Iterable<String> get leaves sync* {
+    yield value;
+  }
+
+  @override
+  void forEachLeafNode(void Function(_Leaf leaf) callback) => callback(this);
 
   @override
   int codeUnitAt(int index) => value.codeUnitAt(index);
@@ -627,8 +678,20 @@ class _Internal extends _Node {
     return _Internal(_mergeUnderfull(kept));
   }
 
-  /// Merges adjacent underfull siblings of the same kind. All leaves sit at
-  /// the same depth, so siblings are always the same type.
+  @override
+  Iterable<String> get leaves sync* {
+    for (final child in children) {
+      yield* child.leaves;
+    }
+  }
+
+  @override
+  void forEachLeafNode(void Function(_Leaf leaf) callback) {
+    for (final child in children) {
+      child.forEachLeafNode(callback);
+    }
+  }
+
   static List<_Node> _mergeUnderfull(List<_Node> nodes) {
     if (nodes.length < 2) return nodes;
     final out = <_Node>[nodes.first];

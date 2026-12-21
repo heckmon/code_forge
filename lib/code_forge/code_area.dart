@@ -357,12 +357,9 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
   late Map<String, TextStyle> _editorTheme;
   late Mode _language;
   late SyntaxHighlighter _syntaxHighlighter;
-  final ValueNotifier<Offset> _offsetNotifier = ValueNotifier(Offset(0, 0));
-  final ValueNotifier<Offset?> _lspActionOffsetNotifier = ValueNotifier(null);
-  final ValueNotifier<(double, double)> _minimapHoverNotifier = ValueNotifier((
-    0,
-    0,
-  ));
+  final _offsetNotifier = ValueNotifier(Offset(0, 0));
+  final _lspActionOffsetNotifier = ValueNotifier<Offset?>(null);
+  final _minimapHoverNotifier = ValueNotifier<(double, double)>((0, 0));
   final ValueNotifier<int> _scrollbarLineNumberIndicator = ValueNotifier(1);
   final ValueNotifier<int> _minimapSelectionRevision = ValueNotifier(0);
   final ValueNotifier<bool> _hoverScrollNotifier = ValueNotifier(false);
@@ -373,10 +370,9 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
   final _actionScrollController = ScrollController();
   final Map<String, String> _suggestionDetailsCache = {};
   final _isMac = defaultTargetPlatform == TargetPlatform.macOS;
-  final GlobalKey _codeFieldKey = GlobalKey();
-  final GlobalKey _editorViewportKey = GlobalKey();
-  final OverlayPortalController _suggestionPortal = OverlayPortalController();
-  final OverlayPortalController _hoverPortal = OverlayPortalController();
+  final GlobalKey _codeFieldKey = GlobalKey(), _editorViewportKey = GlobalKey();
+  // final OverlayPortalController _suggestionPortal = OverlayPortalController();
+  // final OverlayPortalController _hoverPortal = OverlayPortalController();
   final ScrollController _minimapScrollCtrl = ScrollController();
   TextInputConnection? _connection;
   StreamSubscription? _lspResponsesSubscription;
@@ -396,9 +392,19 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (kIsWeb && widget.filePath != null) {
-      throw UnsupportedError(
-        'CodeForge.filePath is not supported on web. Use fileUri or fileUrl instead.',
+    if (kIsWeb) {
+      if (widget.filePath != null) {
+        throw UnsupportedError(
+          'CodeForge.filePath is not supported on web. Use fileUri or fileUrl instead.',
+        );
+      }
+    } else {
+      unawaited(
+        FileSaveWorker.warmUp().catchError((e) {
+          debugPrint(
+            "Failed to create `Isolate` for file saver: $e\nUnable to use controller.saveFile()",
+          );
+        }),
       );
     }
     _controller = widget.controller ?? CodeForgeController();
@@ -428,13 +434,13 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
     _editorTheme = widget.editorTheme ?? lightfairTheme;
     _language = widget.language ?? Mode();
     _suggestionNotifier = _controller.suggestionsNotifier;
-    _suggestionNotifier.addListener(_syncSuggestionPortal);
+    // _suggestionNotifier.addListener(_syncSuggestionPortal);
     _prevSnippetTextLength = _controller.text.length;
     _diagnosticsNotifier = _controller.diagnosticsNotifier;
     _lspActionNotifier = _controller.codeActionsNotifier;
     _lspSignatureNotifier = _controller.signatureNotifier;
     _hoverNotifier = ValueNotifier(null);
-    _hoverNotifier.addListener(_syncHoverPortal);
+    // _hoverNotifier.addListener(_syncHoverPortal);
     _hoverContentNotifier = ValueNotifier(null);
     _aiNotifier = ValueNotifier(null);
     _aiOffsetNotifier = ValueNotifier(null);
@@ -1348,8 +1354,8 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
     );
     _controller.removeListener(_snippetSuggestionsListener);
     _suggestionNotifier.removeListener(_snippetNotifierListener);
-    _suggestionNotifier.removeListener(_syncSuggestionPortal);
-    _hoverNotifier.removeListener(_syncHoverPortal);
+    // _suggestionNotifier.removeListener(_syncSuggestionPortal);
+    // _hoverNotifier.removeListener(_syncHoverPortal);
     _connection?.close();
     _lspResponsesSubscription?.cancel();
     _caretBlinkController.dispose();
@@ -1866,31 +1872,31 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
     );
   }
 
-  /// Shows or hides an overlay. [OverlayPortalController.show] and
-  /// [OverlayPortalController.hide] must not run while the tree is building, so
-  /// the change is deferred to the end of the current frame.
-  void _syncPortal(OverlayPortalController portal, bool visible) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (visible && !portal.isShowing) {
-        portal.show();
-      } else if (!visible && portal.isShowing) {
-        portal.hide();
-      }
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
+  // /// Shows or hides an overlay. [OverlayPortalController.show] and
+  // /// [OverlayPortalController.hide] must not run while the tree is building, so
+  // /// the change is deferred to the end of the current frame.
+  // void _syncPortal(OverlayPortalController portal, bool visible) {
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     if (!mounted) return;
+  //     if (visible && !portal.isShowing) {
+  //       portal.show();
+  //     } else if (!visible && portal.isShowing) {
+  //       portal.hide();
+  //     }
+  //   });
+  //   WidgetsBinding.instance.ensureVisualUpdate();
+  // }
 
-  void _syncSuggestionPortal() {
-    _syncPortal(
-      _suggestionPortal,
-      _suggestionNotifier.value?.isNotEmpty ?? false,
-    );
-  }
+  // void _syncSuggestionPortal() {
+  //   _syncPortal(
+  //     _suggestionPortal,
+  //     _suggestionNotifier.value?.isNotEmpty ?? false,
+  //   );
+  // }
 
-  void _syncHoverPortal() {
-    _syncPortal(_hoverPortal, _hoverNotifier.value != null);
-  }
+  // void _syncHoverPortal() {
+  //   _syncPortal(_hoverPortal, _hoverNotifier.value != null);
+  // }
 
   Widget _buildSuggestionOverlay(BuildContext context) {
     return ValueListenableBuilder(
@@ -1916,43 +1922,38 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
             if (viewportRender is! RenderBox || !viewportRender.hasSize) {
               return const SizedBox.shrink();
             }
+
+            final viewportSize = viewportRender.size;
             final viewportOrigin = viewportRender.localToGlobal(Offset.zero);
-            final viewportRect = viewportOrigin & viewportRender.size;
             final mediaQuery = MediaQuery.of(context);
             final screenWidth = mediaQuery.size.width;
             final screenHeight = mediaQuery.size.height;
-            final caret = viewportOrigin + offset;
+            final caretGlobalY = viewportOrigin.dy + offset.dy;
             final desiredWidth = screenWidth < 700
                 ? screenWidth * 0.63
                 : screenWidth * 0.3;
             final suggestionWidth = min(
               min(desiredWidth, 400.0),
-              viewportRect.width,
+              viewportSize.width,
             );
             final itemExtent = _suggestionStyle.itemHeight ?? 24.0;
             final estimatedHeight = min(sugg.length * itemExtent, 400.0);
 
-            double adjustedLeft = caret.dx;
-            if (adjustedLeft + suggestionWidth > viewportRect.right) {
-              adjustedLeft = viewportRect.right - suggestionWidth;
+            double adjustedLeft = offset.dx;
+            if (adjustedLeft + suggestionWidth > viewportSize.width) {
+              adjustedLeft = viewportSize.width - suggestionWidth;
             }
-            if (adjustedLeft < viewportRect.left) {
-              adjustedLeft = viewportRect.left;
-            }
+            if (adjustedLeft < 0) adjustedLeft = 0;
 
             final fontSize = widget.codeForgeStyling.textStyle?.fontSize ?? 14;
-            final spaceBelow = screenHeight - caret.dy - fontSize - 10;
-            final spaceAbove = caret.dy - 10;
+            final spaceBelow = screenHeight - caretGlobalY - fontSize - 10;
+            final spaceAbove = caretGlobalY - 10;
             final shouldPositionAbove =
                 estimatedHeight > spaceBelow && spaceAbove > estimatedHeight;
 
-            double top;
-            if (shouldPositionAbove) {
-              top = caret.dy - estimatedHeight - 10;
-            } else {
-              top = caret.dy + fontSize + 10;
-            }
-
+            final double top = shouldPositionAbove
+                ? offset.dy - estimatedHeight - 10
+                : offset.dy + fontSize + 10;
             return ValueListenableBuilder(
               valueListenable: _controller.selectedSuggestionNotifier,
               builder: (context, selected, child) {
@@ -2288,15 +2289,15 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                         top:
                             top +
                             (screenWidth < 700
-                                ? (caret.dy < screenHeight / 2 &&
+                                ? (caretGlobalY < screenHeight / 2 &&
                                           400 < screenHeight)
                                       ? estimatedHeight
                                       : -100
                                 : 0),
                         left: screenWidth < 700
-                            ? caret.dx
+                            ? offset.dx
                             : ((adjustedLeft + suggestionWidth + 420) >
-                                      screenWidth
+                                      viewportSize.width
                                   ? adjustedLeft - 420 - 10
                                   : adjustedLeft + suggestionWidth),
                         child: ConstrainedBox(
@@ -2400,9 +2401,12 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
         if (viewportRender is! RenderBox || !viewportRender.hasSize) {
           return const SizedBox.shrink();
         }
+
+        final viewportSize = viewportRender.size;
         final viewportOrigin = viewportRender.localToGlobal(Offset.zero);
-        final viewportRect = viewportOrigin & viewportRender.size;
-        final Offset position = viewportOrigin + hov.$1;
+        final position = hov.$1;
+        final globalDy = viewportOrigin.dy + position.dy;
+
         final mediaQuery = MediaQuery.of(context);
         final screenWidth = mediaQuery.size.width;
         final screenHeight = mediaQuery.size.height;
@@ -2410,15 +2414,13 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
         final maxHeight = _isMobile ? screenHeight * 0.4 : 550.0;
 
         double adjustedLeft = position.dx;
-        if (adjustedLeft + width > viewportRect.right) {
-          adjustedLeft = viewportRect.right - width;
+        if (adjustedLeft + width > viewportSize.width) {
+          adjustedLeft = viewportSize.width - width;
         }
-        if (adjustedLeft < viewportRect.left) {
-          adjustedLeft = viewportRect.left;
-        }
+        if (adjustedLeft < 0) adjustedLeft = 0;
 
-        final spaceBelow = screenHeight - position.dy;
-        final spaceAbove = position.dy - 10;
+        final spaceBelow = screenHeight - globalDy;
+        final spaceAbove = globalDy - 10;
         final shouldPositionAbove =
             maxHeight > spaceBelow && spaceAbove > maxHeight;
 
@@ -2426,7 +2428,7 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
         double? adjustedBottom;
 
         if (shouldPositionAbove) {
-          adjustedBottom = screenHeight - position.dy + 10;
+          adjustedBottom = viewportSize.height - position.dy + 10;
         } else {
           adjustedTop = position.dy;
         }
@@ -4388,18 +4390,20 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
                       );
                     },
                   ),
-                  OverlayPortal(
-                    controller: _suggestionPortal,
-                    overlayLocation: OverlayChildLocation.rootOverlay,
-                    overlayChildBuilder: _buildSuggestionOverlay,
-                    child: const SizedBox.shrink(),
-                  ),
-                  OverlayPortal(
-                    controller: _hoverPortal,
-                    overlayLocation: OverlayChildLocation.rootOverlay,
-                    overlayChildBuilder: _buildHoverOverlay,
-                    child: const SizedBox.shrink(),
-                  ),
+                  _buildSuggestionOverlay(context),
+                  _buildHoverOverlay(context),
+                  // OverlayPortal(
+                  //   controller: _suggestionPortal,
+                  //   overlayLocation: OverlayChildLocation.rootOverlay,
+                  //   overlayChildBuilder: _buildSuggestionOverlay,
+                  //   child: const SizedBox.shrink(),
+                  // ),
+                  // OverlayPortal(
+                  //   controller: _hoverPortal,
+                  //   overlayLocation: OverlayChildLocation.rootOverlay,
+                  //   overlayChildBuilder: _buildHoverOverlay,
+                  //   child: const SizedBox.shrink(),
+                  // ),
                   ValueListenableBuilder<Offset?>(
                     valueListenable: _aiOffsetNotifier,
                     builder: (_, offvalue, _) {

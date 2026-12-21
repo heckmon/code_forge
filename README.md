@@ -90,11 +90,11 @@
 >flutter build web --wasm
 >```
 
-## What's new in 12.3.0:
-  - FEATURE: New API `LspStreamConfig`:
-    - Communicate with LSP servers using `StreamChannel`.
-  - FIX: Resize panel bug in mobile.
-  - FIX: Line number misalignment after code folding.
+## What's new in 12.4.0:
+  - FIX: Hover and suggestion overlay showing above the `Drawer`:
+    - Because of a recent change, which replaced the local `Stack` with `OverlayPortal`, causing the popup widgets rendered above the whole app.
+  - ENHANCEMENT: `controller.saveFile()` now runs on `Isolate`. Which means, no UI freeze on file saving operations.
+  - ENHANCEMENT: Replaced `Isolate.run()` with `compute()` for fold calculation, ensuring web support.
 
 ## Why CodeForge?
 
@@ -182,7 +182,7 @@ To see working examples of all CodeForge features including AI Code Completion, 
 
 ```yaml
 dependencies:
-  code_forge: ^12.3.2
+  code_forge: ^12.4.0
 ```
 - 2 . Then run:
 

@@ -11,3 +11,4 @@ export 'code_forge/utils.dart';
 export 'LSP/lsp.dart';
 export 'code_forge/editor.dart';
 export 'code_forge/rope.dart';
+export 'code_forge/file_saver.dart';

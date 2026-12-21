@@ -1,5 +1,6 @@
-import 'dart:isolate';
 import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 
 import 'rope.dart';
 
@@ -72,7 +73,7 @@ const _isolateThreshold = 200000; // code units
 Future<List<RustFoldRange>> foldsComputeAll({required Rope rope}) async {
   final text = rope.getText();
   if (text.length < _isolateThreshold) return _foldsFromText(text);
-  return Isolate.run(() => _foldsFromText(text));
+  return compute(_foldsFromText, text);
 }
 
 List<RustFoldRange> _foldsFromText(String text) {

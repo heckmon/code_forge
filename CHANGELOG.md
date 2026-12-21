@@ -680,3 +680,9 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
 
 ## 12.3.2
   - Enhanced `LspStreamConfig`.
+
+## 12.4.0
+  - FIX: Hover and suggestion overlay showing above the `Drawer`:
+    - Because of a recent change, which replaced the local `Stack` with `OverlayPortal`, causing the popup widgets rendered above the whole app.
+  - ENHANCEMENT: `controller.saveFile()` now runs on `Isolate`. Which means, no UI freeze on file saving operations.
+  - ENHANCEMENT: Replaced `Isolate.run()` with `compute()` for fold calculation, ensuring web support.
