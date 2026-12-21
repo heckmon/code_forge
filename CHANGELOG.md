@@ -686,3 +686,6 @@ This release establishes **CodeForge** as a powerful, production-ready code edit
     - Because of a recent change, which replaced the local `Stack` with `OverlayPortal`, causing the popup widgets rendered above the whole app.
   - ENHANCEMENT: `controller.saveFile()` now runs on `Isolate`. Which means, no UI freeze on file saving operations.
   - ENHANCEMENT: Replaced `Isolate.run()` with `compute()` for fold calculation, ensuring web support.
+
+## 12.4.1
+  - ENHANCEMENT: Removed `Isolate` based file saver in `readOnly` mode.

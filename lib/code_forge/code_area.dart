@@ -392,13 +392,14 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _readOnly = widget.codeForgeFeatures.readOnly;
     if (kIsWeb) {
       if (widget.filePath != null) {
         throw UnsupportedError(
           'CodeForge.filePath is not supported on web. Use fileUri or fileUrl instead.',
         );
       }
-    } else {
+    } else if (!_readOnly) {
       unawaited(
         FileSaveWorker.warmUp().catchError((e) {
           debugPrint(
@@ -506,7 +507,6 @@ class _CodeForgeState extends State<CodeForge> with TickerProviderStateMixin {
       return filePath;
     })();
 
-    _readOnly = widget.codeForgeFeatures.readOnly;
     _deleteFoldRangeOnDeletingFirstLine =
         widget.codeForgeFeatures.deleteFoldRangeOnDeletingFirstLine;
     _controller.setUndoController(_undoRedoController);
